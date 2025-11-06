@@ -1,14 +1,14 @@
 using System.Globalization;
 using System.Linq;
 using Microsoft.Data.Sqlite;
-public class ProductoRepository{
+public class ProductoRepository
+{
     private string cadenaConexion = "db/tienda.db";
 
-
-    
-    public void CreaProducto(Productos producto){
+    public void CreaProducto(Productos producto)
+    {
         string query = $"INSERT INTO Productos (Descripcion, Precio) VALUE ({producto.Descripcion}, {producto.Precio})";
-        using(var Conexion = new SqliteConnection(cadenaConexion))
+        using (var Conexion = new SqliteConnection(cadenaConexion))
         {
             Conexion.Open();
             var command = new SqliteCommand(query, Conexion);
@@ -17,7 +17,8 @@ public class ProductoRepository{
             Conexion.Close();
         }
     }
-    public void ModificarProducto(int IdProducto, Productos producto){
+    public void ModificarProducto(int IdProducto, Productos producto)
+    {
         using var Conexion = new SqliteConnection(cadenaConexion);
         string query = $"UPDATE Productos SET Descripcion = {producto.Descripcion}, Precio = {producto.Precio} WHERE = idProducto = {IdProducto}";
         Conexion.Open();
@@ -32,8 +33,10 @@ public class ProductoRepository{
         using var Conexion = new SqliteConnection(cadenaConexion);
         Conexion.Open();
         var comman = new SqliteCommand(query, Conexion);
-        using(SqliteDataReader reader = comman.ExecuteReader()){
-            while(reader.Read()){
+        using (SqliteDataReader reader = comman.ExecuteReader())
+        {
+            while (reader.Read())
+            {
                 var producto = new Productos(
                     Convert.ToInt32(reader["idProducto"]),
                     reader["Descripcion"].ToString(),
@@ -45,7 +48,8 @@ public class ProductoRepository{
         Conexion.Close();
         return productos;
     }
-    public Productos DetallesProducto(int IdProducto){
+    public Productos DetallesProducto(int IdProducto)
+    {
         var producto = new Productos();
         using var Conexion = new SqliteConnection(cadenaConexion);
         string query = $"SELECT Descripcion, Precio FROM Productos WHERE idProducto = {IdProducto}";
@@ -63,7 +67,8 @@ public class ProductoRepository{
         Conexion.Close();
         return producto;
     }
-    public void EliminarProducto(int IdProducto){
+    public void EliminarProducto(int IdProducto)
+    {
         using var Conexion = new SqliteConnection(cadenaConexion);
         SqliteCommand comman = Conexion.CreateCommand();
         comman.CommandText = $"DELETE FROM Productos WHERE idProducto = {IdProducto}";
