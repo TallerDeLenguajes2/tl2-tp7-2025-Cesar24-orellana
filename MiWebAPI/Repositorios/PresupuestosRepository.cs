@@ -1,0 +1,114 @@
+using System.Globalization;
+using System.Linq;
+using Microsoft.Data.Sqlite;
+
+public class PresupuestosRepository
+{
+    private string ConexionString = "db/tienda.db";
+
+    public void Create(Presupuestos presupuesto)
+    {
+        string query = $"INSET INTO Presupuestos (NombreDestinatario, FechaCreacion) VALUES ({presupuesto.NombreDestinatario}, {presupuesto.FechaCreada})";
+        using (var Conexion = new SqliteConnection(ConexionString))
+        {
+            Conexion.Open();
+            var command = new SqliteCommand(query, Conexion);
+            command.ExecuteNonQuery();
+            Conexion.Close();
+        }
+    }
+
+    public List<Presupuestos> GetAll()
+    {
+        var ListaPresupuestos = new List<Presupuestos>();
+        string query = "SELECT * FROM Presupuestos";
+        using var Conexion = new SqliteConnection(ConexionString);
+        Conexion.Open();
+        var command = new SqliteCommand(query, Conexion);
+        using (SqliteDataReader reader = command.ExecuteReader())
+        {
+            while (reader.Read())
+            {
+                var presupuesto = new Presupuestos()
+                {
+                    IdPresupuesto = Convert.ToInt32(reader["idPresupuesto"]),
+                    NombreDestinatario = reader["NombreDestinatario"].ToString(),
+                    FechaCreada = Convert.ToDateTime(reader["FechaCreacion"])
+                };
+            }
+        }
+
+        return ListaPresupuestos;
+    }
+
+    public Presupuestos Detalle(int Id)
+    {
+        string query = @"SELECT 
+                            p.idPresupuesto,
+                            p.NombreDestinatario,
+                            p.FechaCreacion,
+                            pr.idProducto,
+                            pr.Descripcion,
+                            pr.Precio,
+                            d.Cantidad
+                            FROM Presupuestos p
+                            INNER JOIN PresupuetosDetalle d ON p.idPresupuesto = d.idPresupuesto
+                            INNER JOIN Productos pr ON p.idProducto = pr.idProducto
+                            WHERE idPresupuesto = @Id";
+        using var Conexion = new SqliteConnection(ConexionString);
+        Conexion.Open();
+        var comman = new SqliteCommand(query, Conexion);
+        comman.Parameters.Add(new SqliteParameter("@Id", Id));
+        using SqliteDataReader reader = comman.ExecuteReader();
+        Presupuestos detallePresupuesto = null;
+        while (reader.Read())
+        {
+            if (detallePresupuesto == null)
+            {
+                detallePresupuesto = new Presupuestos()
+                {
+                    IdPresupuesto = Convert.ToInt32(reader["idPresupuesto"]),
+                    NombreDestinatario = reader["NombreDestinatario"].ToString(),
+                    FechaCreada = Convert.ToDateTime(reader["FechaCreacion"]),
+                    Detalle = new List<PresupuestosDetalle>()
+                };
+
+                var producto = new Productos()
+                {
+                    IdProducto = Convert.ToInt32(reader["idProducto"]),
+                    Descripcion = reader["Descripcion"].ToString(),
+                    Precio = Convert.ToInt32(reader["Precio"])
+                };
+                var detalle = new PresupuestosDetalle()
+                {
+                    productos = producto,
+                    Cantidad = Convert.ToInt32(reader["Cantidad"])
+                };
+                detallePresupuesto.Detalle.Add(detalle);
+            }
+        }
+        return detallePresupuesto;
+    }
+
+    public void AddProductoAPresupuestos(int IdProducto, int IdPresupuesto, int cant)
+    {
+        string query = $"INSERT INTO PresupuestosDetalle (idPresupuesto, idProducto, Cantidad) VALUES ({IdPresupuesto}, {IdProducto}, {cant})";
+        using var Conexion = new SqliteConnection(ConexionString);
+        Conexion.Open();
+        var comman = new SqliteCommand(query, Conexion);
+        comman.ExecuteNonQuery();
+        Conexion.Close();
+    }
+
+    public void Delete(int Id)
+    {
+        string query = $"DELETE FROM Presupuesto WHER idPresupuesto = {Id}";
+        using var Conexion = new SqliteConnection(ConexionString);
+        Conexion.Open();
+        var comman = new SqliteCommand(query, Conexion);
+        comman.ExecuteNonQuery();
+        Conexion.Close();
+    }
+
+
+}

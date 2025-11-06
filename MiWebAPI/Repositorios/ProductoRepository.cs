@@ -7,13 +7,11 @@ public class ProductoRepository{
 
     
     public void CreaProducto(Productos producto){
-        string query = $"INSERT INTO Productos (Descripcion, Precio) VALUE (@Descripcion, @Precio)";
+        string query = $"INSERT INTO Productos (Descripcion, Precio) VALUE ({producto.Descripcion}, {producto.Precio})";
         using(var Conexion = new SqliteConnection(cadenaConexion))
         {
             Conexion.Open();
             var command = new SqliteCommand(query, Conexion);
-            command.Parameters.Add("@Descripcion", producto.Descripcion);
-            command.Parameters.Add("@Precio", producto.Precio);
 
             command.ExecuteNonQuery();
             Conexion.Close();
