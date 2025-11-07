@@ -17,14 +17,15 @@ public class ProductoRepository
             Conexion.Close();
         }
     }
-    public void ModificarProducto(int IdProducto, Productos producto)
+    public bool ModificarProducto(int IdProducto, Productos producto)
     {
         using var Conexion = new SqliteConnection(cadenaConexion);
         string query = $"UPDATE Productos SET Descripcion = {producto.Descripcion}, Precio = {producto.Precio} WHERE = idProducto = {IdProducto}";
         Conexion.Open();
         var comman = new SqliteCommand(query, Conexion);
-        comman.ExecuteNonQuery();
+        int filasAfectadas = comman.ExecuteNonQuery();
         Conexion.Close();
+        return filasAfectadas > 0;
     }
     public List<Productos> GetAll()
     {
@@ -55,25 +56,26 @@ public class ProductoRepository
         string query = $"SELECT Descripcion, Precio FROM Productos WHERE idProducto = {IdProducto}";
         Conexion.Open();
         var comman = new SqliteCommand(query, Conexion);
-        using (SqliteDataReader reader = comman.ExecuteReader())
+        using SqliteDataReader reader = comman.ExecuteReader();
+
+        if (reader.Read())
         {
-            while (reader.Read())
-            {
-                producto.IdProducto = Convert.ToInt32(reader["idProducto"]);
-                producto.Descripcion = reader["Descripcion"].ToString();
-                producto.Precio = Convert.ToInt32(reader["Precio"]);
-            }
+            producto.IdProducto = Convert.ToInt32(reader["idProducto"]);
+            producto.Descripcion = reader["Descripcion"].ToString();
+            producto.Precio = Convert.ToInt32(reader["Precio"]);
+            Conexion.Close();
+            return producto;
         }
-        Conexion.Close();
-        return producto;
+        return null;
     }
-    public void EliminarProducto(int IdProducto)
+    public bool Delete(int IdProducto)
     {
         using var Conexion = new SqliteConnection(cadenaConexion);
         SqliteCommand comman = Conexion.CreateCommand();
         comman.CommandText = $"DELETE FROM Productos WHERE idProducto = {IdProducto}";
         Conexion.Open();
-        comman.ExecuteNonQuery();
+        int filasAfectadas = comman.ExecuteNonQuery();
         Conexion.Close();
+        return filasAfectadas > 0;
     }
 }
