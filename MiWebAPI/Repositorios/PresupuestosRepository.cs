@@ -100,14 +100,15 @@ public class PresupuestosRepository
         Conexion.Close();
     }
 
-    public void Delete(int Id)
+    public bool Delete(int Id)
     {
         string query = $"DELETE FROM Presupuesto WHER idPresupuesto = {Id}";
         using var Conexion = new SqliteConnection(ConexionString);
         Conexion.Open();
         var comman = new SqliteCommand(query, Conexion);
-        comman.ExecuteNonQuery();
+        int filasAfectadas = comman.ExecuteNonQuery();
         Conexion.Close();
+        return filasAfectadas > 0;
     }
 
 

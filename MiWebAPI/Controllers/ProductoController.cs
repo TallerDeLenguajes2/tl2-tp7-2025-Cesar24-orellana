@@ -28,8 +28,7 @@ public class ProductosController : ControllerBase
         }
 
         /* productoRepo.CrearProducto(NuevoProducto);
-        return Ok("Producto dado de alta exitosamente");
-        */
+        return Ok("Producto dado de alta exitosamente"); */
     }
 
     [HttpPut("ModificarPorducto")]
