@@ -1,14 +1,19 @@
 using System.Globalization;
 using System.Linq;
 using Microsoft.Data.Sqlite;
+using System.IO;
 
 public class PresupuestosRepository
 {
-    private string ConexionString = "db/tienda.db";
+    private readonly string ConexionString;
+
+    public PresupuestosRepository(){
+        ConexionString = "Data Source=db/Tienda.db";
+    }
 
     public void Create(Presupuestos presupuesto)
     {
-        string query = $"INSET INTO Presupuestos (NombreDestinatario, FechaCreacion) VALUES ({presupuesto.NombreDestinatario}, {presupuesto.FechaCreada})";
+        string query = $"INSET INTO Presupuestos (NombreDestinatario, FechaCreacion) VALUES ({presupuesto.NombreDestinatario}, {presupuesto.FechaCreacion})";
         using (var Conexion = new SqliteConnection(ConexionString))
         {
             Conexion.Open();
@@ -33,7 +38,7 @@ public class PresupuestosRepository
                 {
                     IdPresupuesto = Convert.ToInt32(reader["idPresupuesto"]),
                     NombreDestinatario = reader["NombreDestinatario"].ToString(),
-                    FechaCreada = Convert.ToDateTime(reader["FechaCreacion"])
+                    FechaCreacion = Convert.ToDateTime(reader["FechaCreacion"])
                 };
             }
         }
@@ -52,9 +57,9 @@ public class PresupuestosRepository
                             pr.Precio,
                             d.Cantidad
                             FROM Presupuestos p
-                            INNER JOIN PresupuetosDetalle d ON p.idPresupuesto = d.idPresupuesto
-                            INNER JOIN Productos pr ON p.idProducto = pr.idProducto
-                            WHERE idPresupuesto = @Id";
+                            INNER JOIN PresupuestosDetalle d ON p.idPresupuesto = d.idPresupuesto
+                            INNER JOIN Productos pr ON d.idProducto = pr.idProducto
+                            WHERE p.idPresupuesto = @Id";
         using var Conexion = new SqliteConnection(ConexionString);
         Conexion.Open();
         var comman = new SqliteCommand(query, Conexion);
@@ -69,7 +74,7 @@ public class PresupuestosRepository
                 {
                     IdPresupuesto = Convert.ToInt32(reader["idPresupuesto"]),
                     NombreDestinatario = reader["NombreDestinatario"].ToString(),
-                    FechaCreada = Convert.ToDateTime(reader["FechaCreacion"]),
+                    FechaCreacion = Convert.ToDateTime(reader["FechaCreacion"]),
                     Detalle = new List<PresupuestosDetalle>()
                 };
 

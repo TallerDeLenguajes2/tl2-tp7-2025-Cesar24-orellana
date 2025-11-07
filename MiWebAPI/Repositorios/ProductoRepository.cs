@@ -3,7 +3,7 @@ using System.Linq;
 using Microsoft.Data.Sqlite;
 public class ProductoRepository
 {
-    private string cadenaConexion = "db/tienda.db";
+    private string cadenaConexion = "Data Source=db/Tienda.db";
 
     public void CreaProducto(Productos producto)
     {
@@ -60,7 +60,7 @@ public class ProductoRepository
 
         if (reader.Read())
         {
-            producto.IdProducto = Convert.ToInt32(reader["idProducto"]);
+            producto.IdProducto = IdProducto;
             producto.Descripcion = reader["Descripcion"].ToString();
             producto.Precio = Convert.ToInt32(reader["Precio"]);
             Conexion.Close();

@@ -37,7 +37,7 @@ public class PresupuestosController : Controller
     }
 
     [HttpGet("ListarPresupuestos")]
-    public IActionResult ListarPresupuestos()
+    public ActionResult<List<Presupuestos>> ListarPresupuestos()
     {
         var ListaPresupuesto = PresuRepo.GetAll();
         return Ok(ListaPresupuesto);
