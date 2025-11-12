@@ -3,7 +3,6 @@ using System.Linq;
 using Microsoft.Data.Sqlite;
 public class ProductoRepository
 {
-    //private string cadenaConexion = "Data Source=db/Tienda.db";
     private readonly string cadenaConexion;
 
     public ProductoRepository(){
@@ -12,12 +11,13 @@ public class ProductoRepository
 
     public void CreaProducto(Productos producto)
     {
-        string query = $"INSERT INTO Productos (Descripcion, Precio) VALUE ({producto.Descripcion}, {producto.Precio})";
+        string query = "INSERT INTO Productos (Descripcion, Precio) VALUE (@Descripcion, @Precio)";
         using (var Conexion = new SqliteConnection(cadenaConexion))
         {
             Conexion.Open();
             var command = new SqliteCommand(query, Conexion);
-
+            command.Parameters.AddWithValue("@Descripcion", producto.Descripcion);
+            command.Parameters.AddWithValue("@Precio", producto.Precio);
             command.ExecuteNonQuery();
             Conexion.Close();
         }
@@ -25,9 +25,12 @@ public class ProductoRepository
     public bool ModificarProducto(int IdProducto, Productos producto)
     {
         using var Conexion = new SqliteConnection(cadenaConexion);
-        string query = $"UPDATE Productos SET Descripcion = {producto.Descripcion}, Precio = {producto.Precio} WHERE = idProducto = {IdProducto}";
+        string query = "UPDATE Productos SET Descripcion = @Descripcion, Precio = @Precio WHERE = idProducto = @IdProducto";
         Conexion.Open();
         var comman = new SqliteCommand(query, Conexion);
+        comman.Parameters.AddWithValue("@IdProducto", IdProducto);
+        comman.Parameters.AddWithValue("@Descripcion", producto.Descripcion);
+        comman.Parameters.AddWithValue("@Precio", producto.Precio);
         int filasAfectadas = comman.ExecuteNonQuery();
         Conexion.Close();
         return filasAfectadas > 0;
@@ -58,9 +61,10 @@ public class ProductoRepository
     {
         var producto = new Productos();
         using var Conexion = new SqliteConnection(cadenaConexion);
-        string query = $"SELECT Descripcion, Precio FROM Productos WHERE idProducto = {IdProducto}";
+        string query = "SELECT Descripcion, Precio FROM Productos WHERE idProducto = @IdProducto";
         Conexion.Open();
         var comman = new SqliteCommand(query, Conexion);
+        comman.Parameters.AddWithValue("@IdProducto", IdProducto);
         using SqliteDataReader reader = comman.ExecuteReader();
 
         if (reader.Read())
@@ -81,20 +85,22 @@ public class ProductoRepository
         try
         {
             var commanDetalles = new SqliteCommand(
-                        "DELETE FROM Productos WHERE idProducto = @IdProducto",
+                        "DELETE FROM PresupuestosDetalle WHERE idProducto = @IdProducto",
                         Conexion, transaccion
             );
             commanDetalles.Parameters.AddWithValue("@IdProducto", IdProducto);
             commanDetalles.ExecuteNonQuery();
 
             var comman = new SqliteCommand(
-                        "DELETE FROM PresupuestoDetalle WHERE idProducto = @IdProducto",
+                        "DELETE FROM Productos WHERE idProducto = @IdProducto",
                         Conexion, transaccion
             );
             comman.Parameters.AddWithValue("@IdProducto", IdProducto);
             int filasAfectadas = comman.ExecuteNonQuery();
             transaccion.Commit();
             Conexion.Close();
+            // if(filasAfectadas > 0) return filasAfectadas > 0;
+            // return false;
             return filasAfectadas > 0;
         }
         catch (Exception ex)
