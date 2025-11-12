@@ -3,7 +3,12 @@ using System.Linq;
 using Microsoft.Data.Sqlite;
 public class ProductoRepository
 {
-    private string cadenaConexion = "Data Source=db/Tienda.db";
+    //private string cadenaConexion = "Data Source=db/Tienda.db";
+    private readonly string cadenaConexion;
+
+    public ProductoRepository(){
+        cadenaConexion = "Data Source=db/Tienda.db";
+    }
 
     public void CreaProducto(Productos producto)
     {
@@ -71,11 +76,31 @@ public class ProductoRepository
     public bool Delete(int IdProducto)
     {
         using var Conexion = new SqliteConnection(cadenaConexion);
-        SqliteCommand comman = Conexion.CreateCommand();
-        comman.CommandText = $"DELETE FROM Productos WHERE idProducto = {IdProducto}";
         Conexion.Open();
-        int filasAfectadas = comman.ExecuteNonQuery();
-        Conexion.Close();
-        return filasAfectadas > 0;
+        using var transaccion = Conexion.BeginTransaction();
+        try
+        {
+            var commanDetalles = new SqliteCommand(
+                        "DELETE FROM Productos WHERE idProducto = @IdProducto",
+                        Conexion, transaccion
+            );
+            commanDetalles.Parameters.AddWithValue("@IdProducto", IdProducto);
+            commanDetalles.ExecuteNonQuery();
+
+            var comman = new SqliteCommand(
+                        "DELETE FROM PresupuestoDetalle WHERE idProducto = @IdProducto",
+                        Conexion, transaccion
+            );
+            comman.Parameters.AddWithValue("@IdProducto", IdProducto);
+            int filasAfectadas = comman.ExecuteNonQuery();
+            transaccion.Commit();
+            Conexion.Close();
+            return filasAfectadas > 0;
+        }
+        catch (Exception ex)
+        {
+            transaccion.Rollback();
+            return false;
+        }
     }
 }
