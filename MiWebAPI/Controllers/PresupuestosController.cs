@@ -40,6 +40,7 @@ public class PresupuestosController : Controller
     public ActionResult<List<Presupuestos>> ListarPresupuestos()
     {
         var ListaPresupuesto = PresuRepo.GetAll();
+        if (ListaPresupuesto == null) return BadRequest("No se pudo cargar la lista");
         return Ok(ListaPresupuesto);
     }
 

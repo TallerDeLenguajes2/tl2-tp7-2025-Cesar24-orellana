@@ -3,7 +3,7 @@ public class Productos{
     public int IdProducto{get; set;}
     public string? Descripcion{get;  set;}
     public int Precio{get;  set;}
-    public Productos(int idProducto, string? descripcion = null, int precio = 0)
+    public Productos(int idProducto, string? descripcion, int precio)
     {
         this.IdProducto = idProducto;
         this.Descripcion = descripcion;

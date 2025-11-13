@@ -7,20 +7,21 @@ public class PresupuestosRepository
 {
     private readonly string ConexionString;
 
-    public PresupuestosRepository(){
+    public PresupuestosRepository()
+    {
         ConexionString = "Data Source=db/Tienda.db";
     }
 
     public void Create(Presupuestos presupuesto)
     {
-        string query = $"INSET INTO Presupuestos (NombreDestinatario, FechaCreacion) VALUES ({presupuesto.NombreDestinatario}, {presupuesto.FechaCreacion})";
-        using (var Conexion = new SqliteConnection(ConexionString))
-        {
-            Conexion.Open();
-            var command = new SqliteCommand(query, Conexion);
-            command.ExecuteNonQuery();
-            Conexion.Close();
-        }
+        string query = "INSET INTO Presupuestos (NombreDestinatario, FechaCreacion) VALUES (@NombreDestinatario, @FechaCreacion)";
+        using var Conexion = new SqliteConnection(ConexionString);
+        Conexion.Open();
+        var command = new SqliteCommand(query, Conexion);
+        command.Parameters.Add(new SqliteParameter("@NombreDestinatario", presupuesto.NombreDestinatario));
+        command.Parameters.Add(new SqliteParameter("@FechaCreacion", presupuesto.FechaCreacion));
+        command.ExecuteNonQuery();
+        Conexion.Close();
     }
 
     public List<Presupuestos> GetAll()
@@ -40,6 +41,7 @@ public class PresupuestosRepository
                     NombreDestinatario = reader["NombreDestinatario"].ToString(),
                     FechaCreacion = Convert.ToDateTime(reader["FechaCreacion"])
                 };
+                ListaPresupuestos.Add(presupuesto);
             }
         }
 
@@ -97,20 +99,24 @@ public class PresupuestosRepository
 
     public void AddProductoAPresupuestos(int IdProducto, int IdPresupuesto, int cant)
     {
-        string query = $"INSERT INTO PresupuestosDetalle (idPresupuesto, idProducto, Cantidad) VALUES ({IdPresupuesto}, {IdProducto}, {cant})";
+        string query = "INSERT INTO PresupuestosDetalle (idPresupuesto, idProducto, Cantidad) VALUES (@IdPresupuesto, @IdProducto, @cant)";
         using var Conexion = new SqliteConnection(ConexionString);
         Conexion.Open();
         var comman = new SqliteCommand(query, Conexion);
+        comman.Parameters.Add(new SqliteParameter("@IdPresupuesto", IdPresupuesto));
+        comman.Parameters.Add(new SqliteParameter("@IdProducto",IdProducto));
+        comman.Parameters.Add(new SqliteParameter("@cant",cant));
         comman.ExecuteNonQuery();
         Conexion.Close();
     }
 
     public bool Delete(int Id)
     {
-        string query = $"DELETE FROM Presupuesto WHER idPresupuesto = {Id}";
+        string query = "DELETE FROM Presupuesto WHER idPresupuesto = @Id";
         using var Conexion = new SqliteConnection(ConexionString);
         Conexion.Open();
         var comman = new SqliteCommand(query, Conexion);
+        comman.Parameters.Add(new SqliteParameter("@Id", Id));
         int filasAfectadas = comman.ExecuteNonQuery();
         Conexion.Close();
         return filasAfectadas > 0;

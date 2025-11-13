@@ -11,26 +11,29 @@ public class ProductoRepository
 
     public void CreaProducto(Productos producto)
     {
-        string query = "INSERT INTO Productos (Descripcion, Precio) VALUE (@Descripcion, @Precio)";
-        using (var Conexion = new SqliteConnection(cadenaConexion))
-        {
+        string query = "INSERT INTO Productos (Descripcion, Precio) VALUES (@Descripcion, @Precio)";
+        using var Conexion = new SqliteConnection(cadenaConexion);
+        
             Conexion.Open();
             var command = new SqliteCommand(query, Conexion);
-            command.Parameters.AddWithValue("@Descripcion", producto.Descripcion);
-            command.Parameters.AddWithValue("@Precio", producto.Precio);
+            command.Parameters.Add(new SqliteParameter("@Descripcion", producto.Descripcion));
+            command.Parameters.Add(new SqliteParameter("@Precio", producto.Precio));
             command.ExecuteNonQuery();
             Conexion.Close();
-        }
+        
     }
     public bool ModificarProducto(int IdProducto, Productos producto)
     {
         using var Conexion = new SqliteConnection(cadenaConexion);
-        string query = "UPDATE Productos SET Descripcion = @Descripcion, Precio = @Precio WHERE = idProducto = @IdProducto";
+        string query = "UPDATE Productos SET Descripcion = @Descripcion, Precio = @Precio WHERE idProducto = @IdProducto";
         Conexion.Open();
-        var comman = new SqliteCommand(query, Conexion);
-        comman.Parameters.AddWithValue("@IdProducto", IdProducto);
-        comman.Parameters.AddWithValue("@Descripcion", producto.Descripcion);
-        comman.Parameters.AddWithValue("@Precio", producto.Precio);
+        using var comman = new SqliteCommand(query, Conexion);
+        comman.Parameters.Add(new SqliteParameter("@IdProducto", IdProducto));
+        comman.Parameters.Add(new SqliteParameter("@Descripcion", producto.Descripcion));
+        comman.Parameters.Add(new SqliteParameter("@Precio", producto.Precio));
+        //comman.Parameters.AddWithValue("@IdProducto", IdProducto);
+        // comman.Parameters.AddWithValue("@Descripcion", producto.Descripcion);
+        // comman.Parameters.AddWithValue("@Precio", producto.Precio);
         int filasAfectadas = comman.ExecuteNonQuery();
         Conexion.Close();
         return filasAfectadas > 0;
@@ -99,8 +102,6 @@ public class ProductoRepository
             int filasAfectadas = comman.ExecuteNonQuery();
             transaccion.Commit();
             Conexion.Close();
-            // if(filasAfectadas > 0) return filasAfectadas > 0;
-            // return false;
             return filasAfectadas > 0;
         }
         catch (Exception ex)
