@@ -21,9 +21,9 @@ public class PresupuestosController : Controller
     }
 
     [HttpPost("AgregarProducto")]
-    public IActionResult AgregarProducto(int Id, [FromBody] PresupuestosDetalle detalle)
+    public IActionResult AgregarProducto(int IdPresupuesto,int IdProducto,int cantidad)
     {
-        PresuRepo.AddProductoAPresupuestos(detalle.productos.IdProducto, Id, detalle.Cantidad);
+        PresuRepo.AddProductoAPresupuestos(IdProducto, IdPresupuesto, cantidad);
         return Ok("Producto agregado con exito");
     }
 

@@ -14,7 +14,7 @@ public class PresupuestosRepository
 
     public void Create(Presupuestos presupuesto)
     {
-        string query = "INSET INTO Presupuestos (NombreDestinatario, FechaCreacion) VALUES (@NombreDestinatario, @FechaCreacion)";
+        string query = "INSERT INTO Presupuestos (NombreDestinatario, FechaCreacion) VALUES (@NombreDestinatario, @FechaCreacion)";
         using var Conexion = new SqliteConnection(ConexionString);
         Conexion.Open();
         var command = new SqliteCommand(query, Conexion);
